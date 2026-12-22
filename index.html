@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Escapada 2027</title>
+<style>
+:root{color-scheme:light;--ink:#1d1d1f;--mute:#6e6e73;--line:#e3e3e8;--soft:#f5f5f7;--blue:#0071e3;--me:#1d1d1f;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid #0071e366;outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(20px,4vw)}
+[hidden]{display:none!important}
+
+.hero{padding-block:clamp(36px,6vw,76px) clamp(20px,3vw,32px)}
+h1{margin:0;font-size:clamp(38px,6.4vw,68px);line-height:1.04;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
+.hero p{margin:14px 0 0;color:var(--mute);font-size:clamp(17px,2vw,21px);line-height:1.4;max-width:36em;letter-spacing:-.01em}
+.note{margin-top:20px;padding:12px 16px;border-radius:14px;background:var(--soft);color:var(--mute);font-size:14px}
+.note button{color:var(--blue);min-height:32px;margin-right:14px}
+
+.bar{position:sticky;top:0;z-index:5;background:#ffffffd1;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid #0000000f}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
+#people{display:flex;gap:8px;overflow-x:auto;flex:1;padding:4px;margin:-4px;scrollbar-width:none}
+#people::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 12px;border-radius:22px;background:var(--soft);font-size:15px;font-weight:500;transition:background .2s,color .2s,transform .15s var(--ease)}
+.chip:active,.pill:active,.go:active{transform:scale(.96)}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=true]{background:var(--c);color:#fff}
+.chip[aria-pressed=true] i{background:#fff}
+.chip.add{padding:0 16px;color:var(--blue)}
+.tools{flex:none;display:flex;gap:8px;align-items:center}
+.pill{height:44px;padding:0 16px;border-radius:22px;font-size:15px;font-weight:500;color:var(--blue);transition:transform .15s var(--ease),background .2s}
+.pill.fill{background:var(--ink);color:#fff}
+.pill:disabled{color:#b0b0b5;cursor:default}
+.pill.red{color:#d92d20}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(28px,4vw,60px);align-items:start;padding-block:32px 72px}
+aside{position:sticky;top:92px;max-height:calc(100vh - 112px);overflow-y:auto;background:var(--soft);border-radius:26px;padding:24px;order:2}
+h2{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.022em}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 18px;padding:3px;border-radius:13px;background:#e6e6eb}
+.seg button{height:38px;border-radius:10px;font-size:14px;font-weight:500;transition:background .2s}
+.seg [aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #0000001f}
+#recs{display:grid;gap:10px}
+.rec{background:#fff;border-radius:18px;padding:16px}
+.go{display:block;width:100%;text-align:left;transition:transform .15s var(--ease)}
+.go b{display:block;font-size:18px;line-height:1.25;letter-spacing:-.015em;font-weight:650}
+.go small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.go .who{display:flex;gap:4px;margin-top:12px}
+.go .who i{height:6px;flex:1;max-width:34px;border-radius:3px;background:var(--c,#dedee3)}
+.copy{margin-top:8px;min-height:32px;font-size:14px;color:var(--blue)}
+.empty{color:var(--mute);font-size:15px;margin:0}
+
+#cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:40px 36px;user-select:none;-webkit-user-select:none}
+.month{scroll-margin-top:88px}
+.month header{display:flex;justify-content:space-between;align-items:center;height:40px}
+.month h3{margin:0;font-size:21px;letter-spacing:-.02em;font-weight:650}
+.month h3::first-letter{text-transform:uppercase}
+.month header button{font-size:14px;color:var(--blue);min-height:40px;padding:0 4px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;touch-action:pan-y}
+.grid span{height:26px;text-align:center;font-size:13px;color:var(--mute)}
+.day{position:relative;height:46px;display:flex;flex-direction:column;align-items:center;touch-action:pan-y}
+.day b{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:15px;font-weight:450;font-variant-numeric:tabular-nums;transition:background .16s,color .16s,transform .2s var(--ease)}
+.day.we b{font-weight:650}
+.day.fest b{color:#d92d20}
+@media(hover:hover){.day:hover b{background:var(--soft)}}
+.day.mine b{background:var(--me)!important;color:#fff}
+.day.all b{background:var(--ink)!important;color:#fff;border-radius:11px}
+.day:active b{transform:scale(.9)}
+.day.past{opacity:.32}
+.day u{display:flex;gap:2px;justify-content:center;height:4px;width:34px;margin-top:3px;text-decoration:none}
+.day u i{flex:1;max-width:7px;border-radius:2px;background:var(--c)}
+.day.pick::before{content:"";position:absolute;inset:-3px 0 0;background:#0071e322;z-index:-1}
+.day.pick.a::before{border-radius:14px 0 0 14px}.day.pick.z::before{border-radius:0 14px 14px 0}.day.pick.a.z::before{border-radius:14px}
+#cal{position:relative;z-index:0}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 24px;color:var(--mute);font-size:14px;align-items:center}
+.key span{display:flex;gap:8px;align-items:center}
+.key i{width:16px;height:16px;border-radius:50%;background:var(--me)}
+.key .k2{border-radius:5px;background:var(--ink)}
+.key .k3{height:4px;border-radius:2px;background:linear-gradient(90deg,#0071e3 45%,#fff 45% 55%,#d6247f 55%)}
+.key em{font-style:normal;color:#d92d20;font-weight:600}
+
+dialog{border:0;border-radius:28px;padding:28px;width:min(420px,calc(100vw - 32px));box-shadow:0 30px 80px #00000040;color:var(--ink)}
+dialog::backdrop{background:#00000052;backdrop-filter:blur(4px)}
+dialog[open]{animation:in .28s var(--ease)}
+@keyframes in{from{opacity:0;transform:scale(.95)}}
+dialog label{display:block;margin:20px 0 8px;font-size:14px;font-weight:600}
+dialog input{width:100%;height:50px;border:1px solid var(--line);border-radius:14px;padding:0 16px;font-size:17px;background:#fff}
+#colors{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;justify-items:center}
+#colors button{width:100%;max-width:44px;aspect-ratio:1;border-radius:50%;background:var(--c);border:4px solid #fff;box-shadow:0 0 0 2px transparent;transition:box-shadow .15s}
+#colors [aria-pressed=true]{box-shadow:0 0 0 2.5px var(--c)}
+#colors :disabled{opacity:.16;cursor:not-allowed}
+#err{color:#d92d20;font-size:14px;min-height:21px;margin:10px 0 0}
+.row{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.row .red{margin-right:auto;padding-left:0}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#1d1d1fee;color:#fff;border-radius:22px;padding:11px 20px;font-size:15px;opacity:0;pointer-events:none;transition:.25s var(--ease);z-index:9;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#status{font-size:14px;color:var(--mute);margin-top:12px;min-height:21px}
+
+@media(max-width:940px){
+ .main{display:block;padding-top:20px}
+ aside{position:static;max-height:none;margin-bottom:32px;padding:20px 0 20px 20px;overflow:hidden}
+ .seg{margin-right:20px}
+ #recs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-right:20px}
+ .rec{flex:0 0 min(270px,82%);scroll-snap-align:start}
+ .empty{padding-right:20px}
+}
+@media(max-width:600px){
+ .bar .wrap{flex-wrap:wrap;gap:4px}#people{flex:1 0 100%}
+ .tools{width:100%;justify-content:space-between}.pill{padding:0 8px;height:40px}.pill.fill{padding:0 16px}
+ .month{scroll-margin-top:130px}
+ .day{height:50px}.day b{width:38px;height:38px;font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<section class="hero wrap">
+  <h1>¿Cuándo nos escapamos?</h1>
+  <p>Elige tu nombre, marca tus días libres de 2027 y mira en qué fechas coincidís.</p>
+  <div class="note" id="local" hidden>Modo de prueba: las fechas solo se guardan en este navegador.<br><button id="demo">Ver un ejemplo</button><button id="wipe">Empezar de cero</button></div>
+  <div id="status" role="status"></div>
+</section>
+
+<div class="bar"><div class="wrap">
+  <div id="people" role="group" aria-label="¿Quién eres?"></div>
+  <div class="tools">
+    <button class="pill" id="undo" disabled>Deshacer</button>
+    <button class="pill" id="edit" disabled>Editar</button>
+    <button class="pill fill" id="share">Copiar enlace</button>
+  </div>
+</div></div>
+
+<main class="main wrap">
+  <aside>
+    <h2>Mejores fechas</h2>
+    <div class="seg" id="seg" role="group" aria-label="Duración"></div>
+    <div id="recs"></div>
+  </aside>
+  <div>
+    <div class="key"><span><i></i>Tus días</span><span><i class="k3"></i>Quién puede</span><span><i class="k2"></i>Podéis todos</span><span><em>12</em>Festivo nacional</span></div>
+    <div id="cal"></div>
+  </div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate>
+  <h2 id="dt">¿Quién eres?</h2>
+  <label for="name">Nombre</label>
+  <input id="name" maxlength="24" autocomplete="off">
+  <label id="cl">Color</label>
+  <div id="colors" role="group" aria-labelledby="cl"></div>
+  <p id="err" role="alert"></p>
+  <div class="row"><button type="button" class="pill red" id="del">Eliminar</button><button type="button" class="pill" id="cancel">Cancelar</button><button class="pill fill" id="ok">Guardar</button></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+/* ───── Conexión compartida ─────
+   Rellena estas dos líneas con los datos de un proyecto de Supabase dedicado a esta web
+   (Project Settings → API: URL y clave "publishable"/"anon"; NUNCA la "secret"/"service_role").
+   Vacías = modo de prueba en este navegador. */
+const SUPABASE_URL = "";
+const SUPABASE_KEY = "";
+
+{
+const YEAR = 2027, $ = id => document.getElementById(id);
+const COLORS = [["#0071e3","Azul"],["#d6247f","Rosa"],["#1f8a4c","Verde"],["#c75300","Naranja"],["#8944ab","Morado"],["#0b7f8a","Turquesa"],["#d92d20","Rojo"],["#8b5e34","Marrón"],["#4b4acf","Índigo"],["#6f7a00","Oliva"],["#64686f","Gris"],["#7d1d4f","Ciruela"]];
+const FEST = {"01-01":"Año Nuevo","01-06":"Reyes","03-26":"Viernes Santo","05-01":"Día del Trabajo","08-15":"Asunción","10-12":"Fiesta Nacional","11-01":"Todos los Santos","12-06":"Constitución","12-08":"Inmaculada","12-25":"Navidad"};
+const MONTHS = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(" ");
+const WD = "dom lun mar mié jue vie sáb".split(" ");
+const MODES = [[2,"Finde"],[3,"3 días"],[4,"4 días"],[7,"Semana"]];
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+const DAYS = [];
+for (let t = Date.UTC(YEAR,0,1); t < Date.UTC(YEAR+1,0,1); t += 864e5) {
+  const d = new Date(t), iso = d.toISOString().slice(0,10);
+  DAYS.push({iso, m:d.getUTCMonth(), n:d.getUTCDate(), w:d.getUTCDay(), fest:FEST[iso.slice(5)]});
+}
+const IDX = new Map(DAYS.map((d,i) => [d.iso,i]));
+const now = new Date();
+const TODAY = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
+
+/* ───── Estado y guardado ───── */
+const shared = !!(SUPABASE_URL && SUPABASE_KEY);
+let group = "local";
+if (shared) {
+  const h = location.hash.slice(1);
+  group = /^[a-z0-9]{16,40}$/.test(h) ? h : store.get("esc-group");
+  if (!group) group = [...crypto.getRandomValues(new Uint8Array(20))].map(b => (b%36).toString(36)).join("");
+  store.set("esc-group", group);
+  history.replaceState(null, "", "#" + group);
+  addEventListener("hashchange", () => location.reload());
+}
+const ME = "esc-me-" + group, LOCAL = "esc-data";
+let people = [], me = store.get(ME), mode = store.get("esc-mode") || 2, pick = null, undo = [], editing = null, color = null;
+let loaded = !shared, drag = null, timer = 0, polling = false, lastFocus = 0;
+const dirty = new Set();
+const mine = () => people.find(p => p.id === me);
+
+const clean = p => ({id:String(p.id), name:String(p.name).slice(0,24), color:/^#[0-9a-f]{6}$/i.test(p.color) ? p.color : "#64686f", days:new Set((p.days||[]).filter(d => IDX.has(d)))});
+async function rpc(fn, args, keepalive) {
+  const r = await fetch(SUPABASE_URL.replace(/\/+$/,"") + "/rest/v1/rpc/" + fn, {method:"POST", keepalive, headers:{"Content-Type":"application/json", apikey:SUPABASE_KEY}, body:JSON.stringify({p_group:group, ...args})});
+  if (!r.ok) throw new Error(await r.text());
+  return r.status === 204 ? null : r.json();
+}
+const status = t => { $("status").textContent = t; };
+const pushOne = (p, keep) => rpc("escapada_save", {p_id:p.id, p_name:p.name, p_color:p.color, p_days:[...p.days].sort()}, keep);
+
+function save(p) {
+  if (!shared) return store.set(LOCAL, people.map(p => ({...p, days:[...p.days]})));
+  dirty.add(p.id); status("Guardando…");
+  clearTimeout(timer); timer = setTimeout(flush, 500);
+}
+let flushing = false;
+async function flush() {
+  if (flushing) return;
+  flushing = true;
+  let failed = false;
+  while (dirty.size && !failed) {
+    const id = [...dirty][0], p = people.find(p => p.id === id);
+    dirty.delete(id);
+    if (!p) continue;
+    try { await pushOne(p); } catch (e) { console.error(e); dirty.add(id); failed = true; }
+  }
+  flushing = false;
+  status(failed ? "No se ha podido guardar. Lo reintento en unos segundos." : "Guardado");
+}
+async function load() {
+  if (!shared || polling || drag) return;
+  if (dirty.size || flushing) return flush();
+  polling = true;
+  try {
+    const rows = await rpc("escapada_get", {});
+    // Si has tocado algo mientras llegaba la respuesta, se descarta: ya vendrá en la siguiente.
+    if (!dirty.size && !flushing && !drag) {
+      people = rows.map(clean);
+      if (!loaded) { loaded = true; status(""); } else if ($("status").textContent.startsWith("No ")) status("");
+      paint();
+    }
+  } catch (e) { console.error(e); status("No se pueden cargar las fechas. Lo reintento en unos segundos."); }
+  polling = false;
+}
+if (shared) {
+  setInterval(() => document.hidden || load(), 12000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) return load();
+    for (const id of dirty) { const p = people.find(p => p.id === id); if (p) pushOne(p, true).then(() => dirty.delete(id)).catch(() => {}); }
+  });
+}
+
+/* ───── Calendario ───── */
+$("cal").innerHTML = MONTHS.map((name,m) => {
+  const ds = DAYS.filter(d => d.m === m), off = (ds[0].w + 6) % 7;
+  return `<section class="month" id="m${m}"><header><h3>${name}</h3><button data-we="${m}">Marcar findes</button></header><div class="grid">${[..."LMXJVSD"].map(x => `<span aria-hidden="true">${x}</span>`).join("")}${ds.map((d,i) => `<button class="day${d.w%6 ? "" : " we"}${d.fest ? " fest" : ""}${d.iso < TODAY ? " past" : ""}" data-d="${d.iso}" tabindex="${d.iso === DAYS[0].iso ? 0 : -1}"${i ? "" : ` style="grid-column-start:${off+1}"`}${d.fest ? ` title="${d.fest}"` : ""}><b>${d.n}</b><u></u></button>`).join("")}</div></section>`;
+}).join("");
+const CELLS = [...document.querySelectorAll(".day")];
+
+function paintDays() {
+  const p = mine();
+  document.documentElement.style.setProperty("--me", p ? p.color : "#b9b9c0");
+  CELLS.forEach((el,i) => {
+    const d = DAYS[i], free = people.filter(p => p.days.has(d.iso)), isMine = !!p && p.days.has(d.iso);
+    el.classList.toggle("mine", isMine);
+    el.classList.toggle("all", people.length > 1 && free.length === people.length);
+    el.classList.toggle("pick", !!pick && i >= pick[0] && i <= pick[1]);
+    el.classList.toggle("a", !!pick && i === pick[0]);
+    el.classList.toggle("z", !!pick && i === pick[1]);
+    el.setAttribute("aria-pressed", isMine);
+    const key = free.map(p => p.color + p.name).join();
+    if (el._k !== key) {
+      el._k = key;
+      el.lastChild.innerHTML = free.map(p => `<i style="--c:${p.color}"></i>`).join("");
+      el.setAttribute("aria-label", `${d.n} de ${MONTHS[d.m]}${d.fest ? ", " + d.fest : ""}. ${free.length ? "Pueden: " + free.map(p => p.name).join(", ") : "Nadie todavía"}`);
+      el.title = [d.fest, free.map(p => p.name).join(", ")].filter(Boolean).join(" · ");
+    }
+  });
+  document.querySelectorAll("[data-we]").forEach(b => {
+    const w = weekends(+b.dataset.we);
+    b.hidden = !w.length;
+    b.textContent = p && w.every(d => p.days.has(d)) ? "Quitar findes" : "Marcar findes";
+  });
+}
+const weekends = m => DAYS.filter(d => d.m === m && d.w % 6 === 0 && d.iso >= TODAY).map(d => d.iso);
+
+function paintPeople() {
+  $("people").innerHTML = people.map(p => `<button class="chip" data-p="${esc(p.id)}" style="--c:${p.color}" aria-pressed="${p.id === me}"><i></i>${esc(p.name)}</button>`).join("") + `<button class="chip add" data-add>${people.length ? "Añadir" : "Añadir tu nombre"}</button>`;
+  $("edit").disabled = !mine(); $("undo").disabled = !undo.length;
+}
+
+/* ───── Recomendaciones ───── */
+function recommend() {
+  const out = [];
+  for (let i = 0; i + mode <= DAYS.length; i++) {
+    const w = DAYS.slice(i, i + mode);
+    if (w[0].iso < TODAY || (mode === 2 && w[0].w !== 6)) continue;
+    const can = people.filter(p => w.every(d => p.days.has(d.iso)));
+    if (can.length < 2) continue;
+    out.push({a:i, z:i+mode-1, can, we:w.filter(d => d.w % 6 === 0).length, fest:w.filter(d => d.fest && d.w % 6).map(d => d.fest)});
+  }
+  out.sort((x,y) => y.can.length - x.can.length || y.we - x.we || y.fest.length - x.fest.length || x.a - y.a);
+  const best = [];
+  for (const r of out) { if (best.length === 6) break; if (!best.some(b => r.a <= b.z && r.z >= b.a)) best.push(r); }
+  return best;
+}
+function range(r) {
+  const a = DAYS[r.a], z = DAYS[r.z];
+  return `${WD[a.w]} ${a.n}${a.m === z.m ? "" : " de " + MONTHS[a.m]} – ${WD[z.w]} ${z.n} de ${MONTHS[z.m]}`;
+}
+const list = a => a.length < 2 ? a.join("") : a.slice(0,-1).join(", ") + " y " + a.at(-1);
+function who(r) {
+  const no = people.filter(p => !r.can.includes(p)).map(p => p.name);
+  return no.length ? `${r.can.length} de ${people.length}. ${no.length > 1 ? "Faltan" : "Falta"} ${list(no)}` : "Podéis todos";
+}
+let recs = [];
+function paintRecs() {
+  recs = recommend();
+  $("seg").innerHTML = MODES.map(([n,t]) => `<button data-n="${n}" aria-pressed="${n === mode}">${t}</button>`).join("");
+  const none = people.filter(p => !p.days.size).map(p => p.name);
+  const msg = !loaded ? "Cargando fechas…" : people.length < 2 ? "Cuando haya al menos dos personas con días marcados, aquí saldrán las mejores fechas." : "Aún no coincidís en ninguna fecha de esta duración. Marcad más días o probad con una más corta.";
+  $("recs").innerHTML = (recs.map((r,i) => `<article class="rec"><button class="go" data-r="${i}"><b>${range(r)}</b><small>${esc(who(r))}${r.fest.length ? ". Incluye " + esc(list(r.fest)) : ""}</small><span class="who">${people.map(p => `<i${r.can.includes(p) ? ` style="--c:${p.color}"` : ""}></i>`).join("")}</span></button><button class="copy" data-c="${i}">Copiar propuesta</button></article>`).join("") || `<p class="empty">${msg}</p>`)
+    + (loaded && people.length > 1 && none.length ? `<p class="empty rec" style="font-size:14px">Sin fechas marcadas todavía: ${esc(list(none))}.</p>` : "");
+}
+function paint() { paintPeople(); paintDays(); paintRecs(); }
+
+/* ───── Marcar días ───── */
+function change(p, next) {
+  undo.push({id:p.id, days:p.days}); if (undo.length > 50) undo.shift();
+  p.days = next; pick = null; save(p); paint();
+}
+function need() {
+  if (!loaded) { toast("Un momento, cargando fechas"); return null; }
+  const p = mine();
+  if (!p) { if (people.length) toast("Elige primero tu nombre"); else openDlg(); }
+  return p;
+}
+const cellAt = e => document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".day");
+function dragTo(i) {
+  const next = new Set(drag.base), [a,z] = [Math.min(drag.i,i), Math.max(drag.i,i)];
+  for (let k = a; k <= z; k++) drag.on ? next.add(DAYS[k].iso) : next.delete(DAYS[k].iso);
+  drag.p.days = next; drag.last = i; paintDays();
+}
+$("cal").addEventListener("pointerdown", e => {
+  const c = e.target.closest(".day");
+  if (!c || e.button || drag) return;
+  const p = need(); if (!p) return;
+  const i = IDX.get(c.dataset.d);
+  drag = {p, i, last:null, base:p.days, on:!p.days.has(c.dataset.d), id:e.pointerId};
+  if (e.pointerType === "mouse") dragTo(i); // en táctil se espera, por si solo está haciendo scroll
+});
+addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const c = cellAt(e); if (!c) return;
+  const i = IDX.get(c.dataset.d);
+  if (i !== (drag.last ?? drag.i)) dragTo(i);
+});
+addEventListener("pointerup", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (drag.last === null) dragTo(drag.i);
+  const {p, base} = drag, next = p.days;
+  drag = null; p.days = base; change(p, next);
+});
+addEventListener("pointercancel", e => { if (drag && e.pointerId === drag.id) { drag.p.days = drag.base; drag = null; paintDays(); } });
+$("cal").addEventListener("click", e => {
+  const w = e.target.closest("[data-we]"), c = e.target.closest(".day");
+  if (w) {
+    const p = need(); if (!p) return;
+    const ds = weekends(+w.dataset.we), off = ds.every(d => p.days.has(d)), next = new Set(p.days);
+    ds.forEach(d => off ? next.delete(d) : next.add(d)); change(p, next);
+  } else if (c && e.detail === 0) { // teclado
+    const p = need(); if (!p) return;
+    const next = new Set(p.days), d = c.dataset.d; next.has(d) ? next.delete(d) : next.add(d); change(p, next);
+  }
+});
+$("cal").addEventListener("keydown", e => {
+  const step = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7}[e.key], i = CELLS.indexOf(e.target);
+  if (!step || i < 0 || !CELLS[i+step]) return;
+  e.preventDefault(); CELLS[lastFocus].tabIndex = -1; e.target.tabIndex = -1; lastFocus = i + step; CELLS[lastFocus].tabIndex = 0; CELLS[lastFocus].focus();
+});
+
+/* ───── Controles ───── */
+let tt; function toast(t) { $("toast").textContent = t; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("toast").classList.remove("on"), 2200); }
+async function copy(t, ok) { try { await navigator.clipboard.writeText(t); toast(ok); } catch { toast("El navegador no ha dejado copiar"); } }
+
+$("people").onclick = e => {
+  if (e.target.closest("[data-add]")) return loaded ? openDlg() : toast("Un momento, cargando fechas");
+  const c = e.target.closest("[data-p]"); if (!c) return;
+  me = c.dataset.p; store.set(ME, me); paint();
+};
+$("seg").onclick = e => { const b = e.target.closest("[data-n]"); if (b) { mode = +b.dataset.n; store.set("esc-mode", mode); pick = null; paintDays(); paintRecs(); } };
+$("recs").onclick = e => {
+  const g = e.target.closest("[data-r]"), c = e.target.closest("[data-c]");
+  if (g) { const r = recs[g.dataset.r]; pick = [r.a, r.z]; paintDays(); $("m" + DAYS[r.a].m).scrollIntoView({block:"start"}); }
+  if (c) { const r = recs[c.dataset.c]; copy(`¿Escapada del ${range(r)} de ${YEAR}? ${who(r)}.${shared ? " " + location.href : ""}`, "Propuesta copiada"); }
+};
+$("undo").onclick = () => { const u = undo.pop(), p = u && people.find(p => p.id === u.id); if (p) { p.days = u.days; save(p); } paint(); };
+$("share").onclick = () => copy(location.href, "Enlace copiado");
+$("share").hidden = !shared;
+$("edit").onclick = () => openDlg(mine());
+
+function paintColors() {
+  const used = people.filter(p => p !== editing).map(p => p.color);
+  $("colors").innerHTML = COLORS.map(([c,n]) => `<button type="button" data-c="${c}" style="--c:${c}" aria-label="${n}" aria-pressed="${c === color}"${used.includes(c) && people.length < COLORS.length ? " disabled" : ""}></button>`).join("");
+}
+function openDlg(p) {
+  editing = p || null;
+  color = p ? p.color : (COLORS.find(([c]) => !people.some(q => q.color === c)) || COLORS[people.length % COLORS.length])[0];
+  $("dt").textContent = p ? "Editar" : "¿Quién eres?"; $("name").value = p ? p.name : ""; $("err").textContent = "";
+  $("del").hidden = !p; $("del").textContent = "Eliminar"; $("del").dataset.sure = "";
+  paintColors(); $("dlg").showModal(); $("name").focus();
+}
+$("colors").onclick = e => { const b = e.target.closest("button"); if (b) { color = b.dataset.c; paintColors(); } };
+$("cancel").onclick = () => $("dlg").close();
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const name = $("name").value.trim();
+  if (!name) return $("err").textContent = "Escribe un nombre.";
+  if (people.some(p => p !== editing && p.id !== editing?.id && p.name.toLowerCase() === name.toLowerCase())) return $("err").textContent = "Ese nombre ya está. Elígelo en la lista o usa otro.";
+  let p = editing && people.find(p => p.id === editing.id);
+  if (!p) { p = {id:crypto.randomUUID(), days:new Set()}; people.push(p); me = p.id; store.set(ME, me); }
+  p.name = name; p.color = color; save(p); $("dlg").close(); paint();
+};
+$("del").onclick = async () => {
+  if (!$("del").dataset.sure) { $("del").dataset.sure = 1; return $("del").textContent = "¿Seguro?"; }
+  const id = editing.id;
+  if (shared) { try { dirty.delete(id); await rpc("escapada_delete", {p_id:id}); } catch (e) { console.error(e); return $("err").textContent = "No se ha podido eliminar. Prueba otra vez."; } }
+  people = people.filter(p => p.id !== id); undo = undo.filter(u => u.id !== id); me = null; store.set(ME, null);
+  if (!shared) save(); $("dlg").close(); paint();
+};
+
+/* ───── Modo de prueba ───── */
+$("local").hidden = shared;
+$("demo").onclick = () => {
+  const we = (...ms) => ms.flatMap(m => DAYS.filter(d => d.m === m && d.w % 6 === 0).map(d => d.iso));
+  const span = (a,b) => DAYS.filter(d => d.iso >= YEAR+"-"+a && d.iso <= YEAR+"-"+b).map(d => d.iso);
+  people = [["Ana",[...we(1,2,4,5),...span("03-25","03-28"),...span("08-02","08-15")]],["Bruno",[...we(2,3,5,8),...span("03-25","03-29"),...span("08-07","08-20"),...span("12-04","12-08")]],["Carla",[...we(1,2,5,9),...span("03-24","03-28"),...span("08-05","08-14")]],["Dani",[...we(2,5,10),...span("03-26","03-28"),...span("08-07","08-22"),...span("12-04","12-08")]]]
+    .map(([name,days],i) => ({id:"demo" + i, name, color:COLORS[i][0], days:new Set(days)}));
+  me = "demo0"; store.set(ME, me); undo = []; pick = null; save(); paint();
+};
+$("wipe").onclick = () => { people = []; me = null; undo = []; pick = null; store.set(ME, null); save(); paint(); };
+
+if (shared) { status("Cargando fechas…"); load(); } else people = (store.get(LOCAL) || []).map(clean);
+paint();
+}
+</script>
+</body>
+</html>
